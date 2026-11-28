@@ -1,0 +1,6 @@
+{
+  "name": "Gua Phishing: Petualangan Menyelamatkan Dunia Digital",
+  "description": "Game edukasi petualangan 3D interaktif berbasis Three.js untuk siswa SMP belajar mengenali dan menghadapi ancaman phishing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
