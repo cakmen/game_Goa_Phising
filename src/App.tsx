@@ -3,7 +3,7 @@ import { ChallengeModal } from './components/ChallengeModal';
 import { GameHud } from './components/GameHud';
 import { CurriculumModal, GuideModal } from './components/InfoModals';
 import { MissionDashboard } from './components/MissionDashboard';
-import { OutcomeModal, PauseModal } from './components/OutcomeModals';
+import { OutcomeModal, PauseModal, ReturnHomeHelpModal } from './components/OutcomeModals';
 import { TitleScreen } from './components/TitleScreen';
 import { CaveEngine } from './game/CaveEngine';
 import { MISSIONS } from './game/curriculum';
@@ -15,7 +15,7 @@ import {
   isMissionUnlocked,
   recordMissionVictory,
 } from './game/gameLogic';
-import { navigateToExternalHome } from './game/navigation';
+import { navigateToExternalHome, persistHomeParamIfPresent } from './game/navigation';
 import { soundEngine } from './game/sound';
 import type {
   GameState,
@@ -54,6 +54,7 @@ export default function App() {
   const [activeMissionId, setActiveMissionId] = useState<MissionId>(1);
   const [showGuide, setShowGuide] = useState(false);
   const [showCurriculum, setShowCurriculum] = useState(false);
+  const [showReturnHelp, setShowReturnHelp] = useState(false);
   const [activeChallenge, setActiveChallenge] = useState<InteractableChallenge | null>(null);
   const [runOutcome, setRunOutcome] = useState<RunStats | null>(null);
   const [muted, setMuted] = useState(false);
@@ -113,6 +114,7 @@ export default function App() {
 
   // Mount Three.js engine once
   useEffect(() => {
+    persistHomeParamIfPresent();
     const mount = canvasMountRef.current;
     if (!mount) return;
 
@@ -179,9 +181,9 @@ export default function App() {
   const handleReturnHome = useCallback(() => {
     const navigated = navigateToExternalHome();
     if (!navigated) {
-      showToast('Gunakan tombol Back browser atau tambahkan ?home=URL_BERANDA pada tautan Lumi.');
+      setShowReturnHelp(true);
     }
-  }, [showToast]);
+  }, []);
 
   // Global keyboard shortcuts (Pause Esc/P, Mute M)
   useEffect(() => {
@@ -344,12 +346,14 @@ export default function App() {
             setRunOutcome(null);
             setGameState('dashboard');
           }}
+          onReturnHome={handleReturnHome}
         />
       )}
 
       {/* Guide & Curriculum Modals */}
       {showGuide && <GuideModal onClose={() => setShowGuide(false)} />}
       {showCurriculum && <CurriculumModal onClose={() => setShowCurriculum(false)} />}
+      {showReturnHelp && <ReturnHomeHelpModal onClose={() => setShowReturnHelp(false)} />}
     </div>
   );
 }

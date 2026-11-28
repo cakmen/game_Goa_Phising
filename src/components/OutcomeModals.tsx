@@ -89,6 +89,7 @@ interface OutcomeModalProps {
   onNextMission: (nextId: MissionId) => void;
   onRetry: () => void;
   onOpenDashboard: () => void;
+  onReturnHome: () => void;
 }
 
 export function OutcomeModal({
@@ -96,6 +97,7 @@ export function OutcomeModal({
   onNextMission,
   onRetry,
   onOpenDashboard,
+  onReturnHome,
 }: OutcomeModalProps) {
   const mission = MISSIONS[stats.missionId];
   const isVictory = stats.outcome === 'victory';
@@ -195,6 +197,53 @@ export function OutcomeModal({
           >
             <Map className="w-4 h-4" aria-hidden="true" />
             <span>Peta Perjalanan</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onReturnHome}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0b1124] hover:bg-[#162246] text-sky-300 border border-sky-400/35 font-semibold text-sm cursor-pointer"
+          >
+            <Home className="w-4 h-4" aria-hidden="true" />
+            <span>Kembali ke Beranda</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ReturnHomeHelpModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#070b18]/86">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="return-home-title"
+        className="w-full max-w-md bg-[#0e1733] border border-sky-400/35 rounded-2xl p-6 shadow-2xl"
+      >
+        <h2 id="return-home-title" className="font-display text-xl font-bold text-white">
+          Kembali ke Halaman Lumi
+        </h2>
+        <p className="mt-3 text-sm text-slate-200 leading-relaxed">
+          Browser membatasi penutupan tab otomatis karena halaman ini dibuka terpisah. Jika Lumi
+          (Stage 3 / Game Map) masih terbuka di tab sebelumnya, cukup{' '}
+          <strong className="text-sky-300">tutup tab game ini</strong> atau klik tab Lumi Anda
+          untuk langsung kembali ke posisi misi terakhir tanpa mengulang dari awal.
+        </p>
+        <div className="mt-3 rounded-xl bg-[#090f22] border border-slate-700/60 p-3.5 text-xs text-slate-300 leading-relaxed">
+          <strong className="text-white block mb-1">Tips Tautan di Lumi:</strong>
+          Atur tautan di Lumi agar dibuka di <strong>tab/jendela baru</strong> (supaya Game Map
+          Lumi tetap terbuka), atau tambahkan <code className="text-sky-300">?home=URL_LUMI</code>{' '}
+          di akhir tautan.
+        </div>
+        <div className="mt-5 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-display font-bold text-sm cursor-pointer"
+          >
+            Mengerti
           </button>
         </div>
       </div>

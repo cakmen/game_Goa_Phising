@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSafeHttpUrl, resolveHomeReturnUrl } from './navigation';
+import {
+  decideBackHomeAction,
+  getExternalReferrerUrl,
+  parseSafeHttpUrl,
+} from './navigation';
 
 test('parseSafeHttpUrl accepts http/https and rejects javascript/data schemes', () => {
   assert.equal(parseSafeHttpUrl('https://lumi.education/home'), 'https://lumi.education/home');
@@ -10,29 +14,65 @@ test('parseSafeHttpUrl accepts http/https and rejects javascript/data schemes', 
   assert.equal(parseSafeHttpUrl('not-a-url'), null);
 });
 
-test('resolveHomeReturnUrl prioritizes valid query parameters over referrer', () => {
-  const url = resolveHomeReturnUrl(
-    '?home=https%3A%2F%2Fsekolah.sch.id%2Flumi',
-    'https://other.example.com/',
-    'https://user.github.io/gua-phishing/',
+test('getExternalReferrerUrl ignores same-game referrer so it never loops back to game start', () => {
+  assert.equal(
+    getExternalReferrerUrl(
+      'https://user.github.io/gua-phishing/?autostart=1',
+      'https://user.github.io/gua-phishing/',
+    ),
+    null,
   );
-  assert.equal(url, 'https://sekolah.sch.id/lumi');
+  assert.equal(
+    getExternalReferrerUrl(
+      'https://lumi.sekolah.id/game-map#stage-3',
+      'https://user.github.io/gua-phishing/',
+    ),
+    'https://lumi.sekolah.id/game-map#stage-3',
+  );
 });
 
-test('resolveHomeReturnUrl falls back to referrer when different from current URL', () => {
-  const url = resolveHomeReturnUrl(
-    '',
-    'https://lumi.sekolah.id/modul-1',
-    'https://user.github.io/gua-phishing/',
-  );
-  assert.equal(url, 'https://lumi.sekolah.id/modul-1');
+test('decideBackHomeAction prioritizes explicit ?home= or stored URL', () => {
+  const action = decideBackHomeAction({
+    search: '?home=https%3A%2F%2Flumi.sekolah.id%2Fmap',
+    storedHomeUrl: null,
+    referrer: '',
+    currentHref: 'https://user.github.io/gua-phishing/',
+    hasOpener: true,
+    historyLength: 3,
+  });
+  assert.deepEqual(action, { type: 'redirect', url: 'https://lumi.sekolah.id/map' });
 });
 
-test('resolveHomeReturnUrl ignores unsafe query param and falls back safely', () => {
-  const url = resolveHomeReturnUrl(
-    '?home=javascript:alert(1)',
-    'https://lumi.sekolah.id/beranda',
-    'https://user.github.io/gua-phishing/',
-  );
-  assert.equal(url, 'https://lumi.sekolah.id/beranda');
+test('decideBackHomeAction closes tab when opened from Lumi in a new tab (hasOpener)', () => {
+  const action = decideBackHomeAction({
+    search: '',
+    storedHomeUrl: null,
+    referrer: 'https://lumi.sekolah.id/map',
+    currentHref: 'https://user.github.io/gua-phishing/',
+    hasOpener: true,
+    historyLength: 2,
+  });
+  assert.deepEqual(action, { type: 'close-tab' });
+});
+
+test('decideBackHomeAction uses history-back only when referrer is external', () => {
+  const withExternalRef = decideBackHomeAction({
+    search: '',
+    storedHomeUrl: null,
+    referrer: 'https://lumi.sekolah.id/stage-3',
+    currentHref: 'https://user.github.io/gua-phishing/',
+    hasOpener: false,
+    historyLength: 2,
+  });
+  assert.deepEqual(withExternalRef, { type: 'history-back' });
+
+  const withoutExternalRef = decideBackHomeAction({
+    search: '',
+    storedHomeUrl: null,
+    referrer: 'https://user.github.io/gua-phishing/',
+    currentHref: 'https://user.github.io/gua-phishing/?autostart=1',
+    hasOpener: false,
+    historyLength: 4,
+  });
+  assert.deepEqual(withoutExternalRef, { type: 'fallback-hint' });
 });
