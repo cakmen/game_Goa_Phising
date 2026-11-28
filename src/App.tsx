@@ -15,6 +15,7 @@ import {
   isMissionUnlocked,
   recordMissionVictory,
 } from './game/gameLogic';
+import { navigateToExternalHome } from './game/navigation';
 import { soundEngine } from './game/sound';
 import type {
   GameState,
@@ -175,6 +176,13 @@ export default function App() {
     setMuted(nextMuted);
   }, []);
 
+  const handleReturnHome = useCallback(() => {
+    const navigated = navigateToExternalHome();
+    if (!navigated) {
+      showToast('Gunakan tombol Back browser atau tambahkan ?home=URL_BERANDA pada tautan Lumi.');
+    }
+  }, [showToast]);
+
   // Global keyboard shortcuts (Pause Esc/P, Mute M)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -242,6 +250,7 @@ export default function App() {
           onStart={() => setGameState('dashboard')}
           onOpenGuide={() => setShowGuide(true)}
           onOpenCurriculum={() => setShowCurriculum(true)}
+          onReturnHome={handleReturnHome}
           hasActiveModal={showGuide || showCurriculum}
         />
       )}
@@ -253,6 +262,7 @@ export default function App() {
           onSelectMission={launchMission}
           onContinueAdventure={handleContinueAdventure}
           onBackToTitle={() => setGameState('title')}
+          onReturnHome={handleReturnHome}
           onOpenCurriculum={() => setShowCurriculum(true)}
         />
       )}
@@ -307,7 +317,15 @@ export default function App() {
           onRestart={() => launchMission(activeMissionId)}
           onOpenDashboard={() => setGameState('dashboard')}
           onBackToTitle={() => setGameState('title')}
+          onReturnHome={handleReturnHome}
         />
+      )}
+
+      {/* Toast message on Title / Dashboard / Pause if needed */}
+      {gameState !== 'playing' && toastMessage && (
+        <div className="fixed bottom-12 left-1/2 -translate-x-1/2 z-40 max-w-md w-[90vw] bg-[#0b1124]/95 border border-sky-400/40 rounded-xl px-4 py-3 text-xs sm:text-sm text-sky-100 text-center shadow-2xl">
+          {toastMessage}
+        </div>
       )}
 
       {/* Victory / Game Over Modal */}

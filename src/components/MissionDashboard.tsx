@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, BookOpen, CheckCircle2, Lock, Play } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, Home, Lock, Play } from 'lucide-react';
 import { MISSION_ORDER, MISSIONS } from '../game/curriculum';
 import {
   countTotalProgressCrystals,
@@ -15,6 +15,7 @@ interface MissionDashboardProps {
   onSelectMission: (id: MissionId) => void;
   onContinueAdventure: () => void;
   onBackToTitle: () => void;
+  onReturnHome: () => void;
   onOpenCurriculum: () => void;
 }
 
@@ -23,6 +24,7 @@ export function MissionDashboard({
   onSelectMission,
   onContinueAdventure,
   onBackToTitle,
+  onReturnHome,
   onOpenCurriculum,
 }: MissionDashboardProps) {
   const completedCount = MISSION_ORDER.filter((id) => progress.missions[id].completed).length;
@@ -65,6 +67,15 @@ export function MissionDashboard({
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>KEMBALI KE MENU UTAMA</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onReturnHome}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#162244] hover:bg-[#1e2d59] text-sky-200 border border-sky-400/35 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Home className="w-4 h-4 text-sky-300" aria-hidden="true" />
+              <span>Kembali ke Beranda</span>
             </button>
           </div>
         </div>

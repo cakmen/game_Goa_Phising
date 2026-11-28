@@ -10,6 +10,7 @@ interface PauseModalProps {
   onRestart: () => void;
   onOpenDashboard: () => void;
   onBackToTitle: () => void;
+  onReturnHome: () => void;
 }
 
 export function PauseModal({
@@ -18,6 +19,7 @@ export function PauseModal({
   onRestart,
   onOpenDashboard,
   onBackToTitle,
+  onReturnHome,
 }: PauseModalProps) {
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-[#070b18]/82">
@@ -67,6 +69,14 @@ export function PauseModal({
           >
             <Home className="w-4 h-4" aria-hidden="true" />
             <span>Menu Utama</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onReturnHome}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-transparent hover:bg-[#162246] text-sky-300 border border-sky-400/30 font-semibold text-xs cursor-pointer"
+          >
+            <span>Kembali ke Beranda (Lumi)</span>
           </button>
         </div>
       </div>
